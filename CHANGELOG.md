@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.8.1](https://github.com/na3shkw/zaim-matsui-auto-sync/compare/v0.8.0...v0.8.1) - 2026-12-20
+
+### Other Changes
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.19.0 to 1.20.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/113
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.20.0 to 1.21.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/115
+- build(deps): bump actions/setup-node from 7.1.0 to 7.2.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/116
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.21.0 to 1.22.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/117
+- build(deps-dev): bump vite from 8.3.6 to 8.4.4 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/118
+
 ## [v0.8.0](https://github.com/na3shkw/zaim-matsui-auto-sync/compare/v0.7.0...v0.8.0) - 2026-11-23
 
 ### New Features 🎉
