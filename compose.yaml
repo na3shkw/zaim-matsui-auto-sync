@@ -11,7 +11,7 @@ services:
       ZAIM_TOTAL_AMOUNT_FILE: /home/node/.config/appdata/zaim/zaim-total-amount.json
       ERROR_LOG_DIR: /home/node/.config/appdata/error-logs
       # .env の BALANCE_OUTPUT_DIR（ホスト側の出力先）が設定されている場合のみ、コンテナ内の出力先を設定する
-      BALANCE_OUTPUT_DIR: ${BALANCE_OUTPUT_DIR:+/home/node/.config/appdata/balance}
+      BALANCE_OUTPUT_DIR: ${BALANCE_OUTPUT_DIR:+/home/node/balance}
       CONFIG_FILE: /home/node/.config/appdata/config.json
     env_file:
       - .env
@@ -28,7 +28,7 @@ services:
       # export-matsui-balance の出力先（.env の BALANCE_OUTPUT_DIR）。
       - type: bind
         source: ${BALANCE_OUTPUT_DIR:-/dev/null}
-        target: /home/node/.config/appdata/balance
+        target: /home/node/balance
         consistency: consistent
       - type: bind
         source: ./appdata/error-logs
