@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.9.0](https://github.com/na3shkw/zaim-matsui-auto-sync/compare/v0.8.0...v0.9.0) - 2026-12-30
+
+### New Features 🎉
+- feat: 松井証券の残高をファイルに出力する export-matsui-balance コマンドを追加する by @na3shkw in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/120
+### Other Changes
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.19.0 to 1.20.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/113
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.20.0 to 1.21.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/115
+- build(deps): bump actions/setup-node from 7.1.0 to 7.2.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/116
+- build(deps): bump docker/github-builder/.github/workflows/build.yml from 1.21.0 to 1.22.0 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/117
+- build(deps-dev): bump vite from 8.3.6 to 8.4.4 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/118
+- build(deps): bump Songmu/tagpr from 1.22.0 to 1.22.1 by @dependabot[bot] in https://github.com/na3shkw/zaim-matsui-auto-sync/pull/119
+
 ## [v0.8.0](https://github.com/na3shkw/zaim-matsui-auto-sync/compare/v0.7.0...v0.8.0) - 2026-11-23
 
 ### New Features 🎉
