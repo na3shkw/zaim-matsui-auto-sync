@@ -8,12 +8,22 @@
 松井証券の資産状況を Zaim に同期するコマンドラインアプリケーションです。
 Zaim には松井証券の連携があるものの、[松井証券の電話番号認証導入によって自動的な同期ができない](https://content.zaim.net/questions/show/1125)という背景があります。
 
-このコマンドラインアプリケーションでは松井証券にログインして資産状況を取得し、そのデータを Zaim API を通して記録するものです。
+このコマンドラインアプリケーションでは松井証券にログインして資産状況を取得し、そのデータを Zaim に記録する、またはファイルに出力するものです。
 cron などを利用して定期実行することを想定しています。
+
+| コマンド | 内容 |
+|---|---|
+| `export-matsui-balance` | 現在の評価額をファイルに出力する |
+| `sync-matsui-zaim` | 前回からの差分を Zaim に収入として記録する |
+
+> [!WARNING]
+> Zaim への直接記録（`sync-matsui-zaim`）は現在実質的に動作しません。
+> Zaim API は 2026年12月7日に提供終了し、Zaim のウェブ画面からの登録（`ZAIM_REGISTER_METHOD=web`）もログインが WAF にブロックされて遮断されます。
+> `export-matsui-balance` で残高を出力し、Zaim への記録は手動などで行ってください。
 
 ## 前提要件
 
-- Zaim API にアプリケーションが登録してある（コンシューマ ID とコンシューマシークレットがある）こと。
+- `sync-matsui-zaim` を使う場合、Zaim API にアプリケーションが登録してある（コンシューマ ID とコンシューマシークレットがある）こと。
 - VNC クライアントがインストールされていること。
     - 事前セットアップに必要。
 
@@ -66,7 +76,50 @@ Google メッセージへのアクセスをスムーズに行うため、事前�
     docker compose run --rm -e APP_COMMAND='login-google' -e APP_ARGS='https://messages.google.com/web/' --publish <ホスト側 VNC ポート>:5901 app
     ```
 
+### 残高をファイルに出力する場合の設定
+
+`export-matsui-balance` は Zaim には記録せず、実行ごとに現在の評価額を出力する。
+前回値や差分は出力しない（差分は受け取る側で計算する）。総額記録ファイル・Zaim の設定（`config.json` の `zaim`）・Zaim のアクセストークンは不要。
+
+`.env` に下記を設定する。
+
+- `BALANCE_OUTPUT_DIR`（必須）: 出力先のディレクトリ。未設定の場合はエラーになる。Docker で実行する場合はホスト側のディレクトリを指定する（コンテナ内の場所は固定）。ディレクトリはあらかじめ作成し、コンテナのユーザー（既定は UID 1000。`PUID` / `PGID` で変更できる）が書き込めるようにしておく。
+
+出力先には下記のファイルを書き込む。
+
+| ファイル | 内容 |
+|---|---|
+| `latest.json` | 最新のスナップショット（一時ファイルに書いてから置き換える） |
+| `history.jsonl` | 全スナップショットの履歴（1 行に 1 スナップショット） |
+
+スナップショットは [CloudEvents 1.0](https://github.com/cloudevents/spec) の JSON 形式とする。
+
+```jsonc
+{
+  "specversion": "1.0",
+  "id": "2b0c6a8e-...",  // 実行ごとに一意（受け取る側での重複排除に使う）
+  "source": "https://github.com/na3shkw/zaim-matsui-auto-sync",
+  "type": "io.github.na3shkw.matsui.balance.snapshot.v1",  // 形式を変える場合は末尾の版を上げる
+  "time": "2026-12-30T09:00:00+09:00",  // 取得時刻
+  "datacontenttype": "application/json",
+  "data": {
+    "accounts": [
+      {
+        "name": "NISA",  // config.json の accounts[].name（有効な口座の間で重複不可）
+        "type": "fund",  // config.json の accounts[].matsui.type
+        "matsuiAccountName": "NISA口座(積立)",  // config.json の accounts[].matsui.accountName
+        "amount": 1234567,  // 評価額（円）
+        "currency": "JPY"
+      }
+    ]
+  }
+}
+```
+
 ### Zaim のウェブ画面から登録する場合の設定
+
+> [!WARNING]
+> 現在は実質的に動作しない（[概要](#概要)を参照）。
 
 Zaim API は 2026年12月7日に提供終了するため、Zaim のウェブ画面を操作して収入を登録する方式（`ZAIM_REGISTER_METHOD=web`）を利用できる。
 `.env` に下記を設定する。
@@ -116,6 +169,7 @@ docker compose run --rm -e APP_COMMAND='zaim-cli' -e APP_ARGS='auth setup-token'
 `config.example.json` をコピーして `config.json` ファイルを作成し、各項目の内容を設定する。
 
 同期対象の口座ごとに `accounts` 配列の要素を追加する。
+`export-matsui-balance` だけを使う場合、`zaim` は省略できる。
 
 ```jsonc
 {
@@ -178,6 +232,8 @@ docker compose run --rm -e APP_COMMAND='zaim-cli' -e APP_ARGS='category list --m
 
 ### 総額記録ファイルを作成する
 
+`sync-matsui-zaim` を使う場合のみ必要。
+
 `appdata/zaim/zaim-total-amount.example.json` ファイルをコピーして `appdata/zaim/zaim-total-amount.json` を作成し、内容を適宜編集して保存する。
 
 ```jsonc
@@ -192,7 +248,22 @@ docker compose run --rm -e APP_COMMAND='zaim-cli' -e APP_ARGS='category list --m
 
 ## 実行方法
 
-下記コマンドを実行する。
+### 残高をファイルに出力する
+
+```bash
+docker compose run --rm -e APP_COMMAND='export-matsui-balance' app
+```
+
+取得した評価額をログに出力するだけで、ファイルに書き込まないドライランモードで実行したい場合は下記のコマンドを実行する。
+
+```bash
+docker compose run --rm -e APP_COMMAND='export-matsui-balance' -e APP_ARGS='--dry-run' app
+```
+
+### Zaim に記録する
+
+> [!WARNING]
+> 現在は実質的に動作しない（[概要](#概要)を参照）。
 
 ```bash
 docker compose run --rm -e APP_COMMAND='sync-matsui-zaim' app
