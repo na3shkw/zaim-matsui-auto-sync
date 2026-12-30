@@ -21,7 +21,8 @@ export const AccountConfigSchema = z.object({
   name: z.string(),
   enabled: z.boolean(),
   matsui: MatsuiConfigSchema,
-  zaim: ZaimConfigSchema,
+  // sync-matsui-zaim（Zaim への記録）でのみ必要
+  zaim: ZaimConfigSchema.optional(),
 });
 
 export const AppConfigSchema = z
@@ -30,7 +31,9 @@ export const AppConfigSchema = z
   })
   .refine(
     (data) => {
-      const accountIds = data.accounts.map((account) => account.zaim.accountId);
+      const accountIds = data.accounts.flatMap((account) =>
+        account.zaim ? [account.zaim.accountId] : [],
+      );
       return new Set(accountIds).size === accountIds.length;
     },
     {

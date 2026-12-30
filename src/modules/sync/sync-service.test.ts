@@ -94,6 +94,26 @@ describe("MatsuiZaimSyncService", () => {
   });
 });
 
+describe("MatsuiZaimSyncService の設定の確認", () => {
+  it("zaim の設定がない有効な口座がある場合、ログインする前にエラーにする", async () => {
+    const scraper = { initialize: vi.fn() };
+    const service = new MatsuiZaimSyncService(
+      scraper as unknown as MatsuiScraper,
+      {} as MatsuiLoginMethod,
+      {} as TotalAmountRepository,
+      { close: vi.fn(), activePage: null } as unknown as ZaimRegistrar,
+    );
+    const noZaimConfig = {
+      accounts: [{ name: "口座A", enabled: true, matsui: { type: "fund", accountName: "A" } }],
+    } as AppConfig;
+
+    await expect(service.sync(noZaimConfig, { dryRun: false })).rejects.toThrow(
+      "Zaim に記録するには有効な口座すべてに zaim の設定が必要です: 口座A",
+    );
+    expect(scraper.initialize).not.toHaveBeenCalled();
+  });
+});
+
 describe("MatsuiZaimSyncService の口座ごとの処理", () => {
   const twoAccountsConfig = {
     accounts: [
@@ -206,6 +226,20 @@ describe("MatsuiZaimSyncService の口座ごとの処理", () => {
     await expect(service.sync(twoAccountsConfig, { dryRun: true })).rejects.toThrow("結果不明");
 
     expect(totalAmountRepo.save).not.toHaveBeenCalled();
+  });
+
+  it("後続の口座の評価額を取り出せなくても、先の口座は登録して総額を保存する", async () => {
+    const { service, savedSnapshots, zaimRegistrar } = setup({
+      amounts: { ファンドA: 1500 },
+      lastTotalAmounts: [],
+    });
+
+    await expect(service.sync(twoAccountsConfig, { dryRun: false })).rejects.toThrow(
+      "ファンドBの評価額を取得できませんでした",
+    );
+
+    expect(zaimRegistrar.registerIncome).toHaveBeenCalledTimes(1);
+    expect(savedSnapshots).toEqual([[expect.objectContaining({ accountId: 1, amount: 1500 })]]);
   });
 
   it("前回総額がない口座は、登録に成功した後に追加して保存する", async () => {

@@ -4,6 +4,7 @@ show_usage() {
     echo "Environment Variables:"
     echo "  APP_COMMAND          - 実行するコマンド"
     echo "                          sync-matsui-zaim"
+    echo "                          export-matsui-balance"
     echo "                          register-matsui-passkey"
     echo "                          zaim-cli"
     echo "                          login-google"
@@ -47,6 +48,9 @@ case "$APP_COMMAND" in
     "sync-matsui-zaim")
         exec gosu node ./dist/commands/sync-matsui-zaim.js "$@"
         ;;
+    "export-matsui-balance")
+        exec gosu node ./dist/commands/export-matsui-balance.js "$@"
+        ;;
     "register-matsui-passkey")
         exec gosu node ./dist/commands/register-matsui-passkey.js "$@"
         ;;
@@ -61,7 +65,7 @@ case "$APP_COMMAND" in
         ;;
     *)
         echo "Error: Unknown command '$APP_COMMAND'"
-        echo "Valid commands: sync-matsui-zaim, register-matsui-passkey, zaim-cli, login-google"
+        echo "Valid commands: sync-matsui-zaim, export-matsui-balance, register-matsui-passkey, zaim-cli, login-google"
         echo ""
         show_usage
         exit 1

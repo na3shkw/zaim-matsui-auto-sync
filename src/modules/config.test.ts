@@ -180,4 +180,19 @@ describe("loadConfig", () => {
     expect(result).toEqual(multiAccountConfig);
     expect(result.accounts).toHaveLength(2);
   });
+
+  it("zaim を省略した口座（export-matsui-balance 用）を読み込める", async () => {
+    const noZaimConfig = {
+      accounts: [
+        { name: "a", enabled: true, matsui: { type: "fund", accountName: "a" } },
+        { name: "b", enabled: true, matsui: { type: "usstock", accountName: "b" } },
+      ],
+    };
+
+    mockFs.existsSync.mockReturnValue(true);
+    mockFs.readFileSync.mockReturnValue(JSON.stringify(noZaimConfig));
+
+    const { loadConfig } = await import("./config.js");
+    expect(loadConfig()).toEqual(noZaimConfig);
+  });
 });
